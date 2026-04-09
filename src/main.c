@@ -511,17 +511,58 @@ UefiMain(
     PrintStep(3, 6, L"Prepare spoof values", STEP_ACTIVE);
     if (!loadedFromStorage) {
         AnimateProgress(L"Generating spoof values", 500000);
-        EfiGenerateRandomUUID(uuid);
-        
-        EfiGenerateRandomSerialMatchingFormat(systemSerial, 64, originalSystemSerial);
+
+        if (CUSTOM_UUID[0] != L'\0') {
+            EFI_STATUS parseStatus = EfiParseUUIDString(CUSTOM_UUID, uuid);
+            if (EFI_ERROR(parseStatus)) {
+                PrintVerbose(L"[WARN ] Custom UUID parse failed, falling back to random\n");
+                EfiGenerateRandomUUID(uuid);
+            } else {
+                PrintVerbose(L"[INFO ] Using custom UUID from Config.h\n");
+            }
+        } else {
+            EfiGenerateRandomUUID(uuid);
+        }
+
+        if (CUSTOM_SYSTEM_SERIAL[0] != L'\0') {
+            UINTN j;
+            for (j = 0; j < 63 && CUSTOM_SYSTEM_SERIAL[j] != 0; j++) {
+                systemSerial[j] = CUSTOM_SYSTEM_SERIAL[j];
+            }
+            systemSerial[j] = 0;
+            PrintVerbose(L"[INFO ] Using custom System Serial from Config.h\n");
+        } else {
+            EfiGenerateRandomSerialMatchingFormat(systemSerial, 64, originalSystemSerial);
+        }
+
         biosSerial[0] = 0;
-        EfiGenerateRandomSerialMatchingFormat(baseboardSerial, 64, originalBaseboardSerial);
+
+        if (CUSTOM_BASEBOARD_SERIAL[0] != L'\0') {
+            UINTN j;
+            for (j = 0; j < 63 && CUSTOM_BASEBOARD_SERIAL[j] != 0; j++) {
+                baseboardSerial[j] = CUSTOM_BASEBOARD_SERIAL[j];
+            }
+            baseboardSerial[j] = 0;
+            PrintVerbose(L"[INFO ] Using custom Baseboard Serial from Config.h\n");
+        } else {
+            EfiGenerateRandomSerialMatchingFormat(baseboardSerial, 64, originalBaseboardSerial);
+        }
+
         #if defined(SPOOF_PROCESSOR_SERIAL) && SPOOF_PROCESSOR_SERIAL
-        EfiGenerateRandomSerialMatchingFormat(processorSerial, 64, originalProcessorSerial);
+        if (CUSTOM_PROCESSOR_SERIAL[0] != L'\0') {
+            UINTN j;
+            for (j = 0; j < 63 && CUSTOM_PROCESSOR_SERIAL[j] != 0; j++) {
+                processorSerial[j] = CUSTOM_PROCESSOR_SERIAL[j];
+            }
+            processorSerial[j] = 0;
+            PrintVerbose(L"[INFO ] Using custom Processor Serial from Config.h\n");
+        } else {
+            EfiGenerateRandomSerialMatchingFormat(processorSerial, 64, originalProcessorSerial);
+        }
         #else
         processorSerial[0] = 0;
         #endif
-        
+
         baseboardModel[0] = 0;
     } else {
         biosSerial[0] = 0;
@@ -622,13 +663,45 @@ UefiMain(
             if (key.UnicodeChar == L'R' || key.UnicodeChar == L'r') {
                 Print(L"[RESET] Generating new values...\n");
                 Print(L"\n");
-                
-                EfiGenerateRandomUUID(uuid);
-                EfiGenerateRandomSerialMatchingFormat(systemSerial, 64, originalSystemSerial);
+
+                if (CUSTOM_UUID[0] != L'\0') {
+                    EfiParseUUIDString(CUSTOM_UUID, uuid);
+                } else {
+                    EfiGenerateRandomUUID(uuid);
+                }
+
+                if (CUSTOM_SYSTEM_SERIAL[0] != L'\0') {
+                    UINTN j;
+                    for (j = 0; j < 63 && CUSTOM_SYSTEM_SERIAL[j] != 0; j++) {
+                        systemSerial[j] = CUSTOM_SYSTEM_SERIAL[j];
+                    }
+                    systemSerial[j] = 0;
+                } else {
+                    EfiGenerateRandomSerialMatchingFormat(systemSerial, 64, originalSystemSerial);
+                }
+
                 biosSerial[0] = 0;
-                EfiGenerateRandomSerialMatchingFormat(baseboardSerial, 64, originalBaseboardSerial);
+
+                if (CUSTOM_BASEBOARD_SERIAL[0] != L'\0') {
+                    UINTN j;
+                    for (j = 0; j < 63 && CUSTOM_BASEBOARD_SERIAL[j] != 0; j++) {
+                        baseboardSerial[j] = CUSTOM_BASEBOARD_SERIAL[j];
+                    }
+                    baseboardSerial[j] = 0;
+                } else {
+                    EfiGenerateRandomSerialMatchingFormat(baseboardSerial, 64, originalBaseboardSerial);
+                }
+
                 #if defined(SPOOF_PROCESSOR_SERIAL) && SPOOF_PROCESSOR_SERIAL
-                EfiGenerateRandomSerialMatchingFormat(processorSerial, 64, originalProcessorSerial);
+                if (CUSTOM_PROCESSOR_SERIAL[0] != L'\0') {
+                    UINTN j;
+                    for (j = 0; j < 63 && CUSTOM_PROCESSOR_SERIAL[j] != 0; j++) {
+                        processorSerial[j] = CUSTOM_PROCESSOR_SERIAL[j];
+                    }
+                    processorSerial[j] = 0;
+                } else {
+                    EfiGenerateRandomSerialMatchingFormat(processorSerial, 64, originalProcessorSerial);
+                }
                 #else
                 processorSerial[0] = 0;
                 #endif

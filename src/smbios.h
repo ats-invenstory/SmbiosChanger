@@ -133,6 +133,7 @@ EFI_STATUS EfiSaveSpoofToNvram(UINT8* UUID, CHAR16* SystemSerial, CHAR16* BiosSe
 EFI_STATUS EfiLoadSpoofFromDisk(UINT8* UUID, CHAR16* SystemSerial, CHAR16* BiosSerial, CHAR16* BaseboardSerial, CHAR16* BaseboardModel, CHAR16* ProcessorSerial);
 EFI_STATUS EfiSaveSpoofToDisk(UINT8* UUID, CHAR16* SystemSerial, CHAR16* BiosSerial, CHAR16* BaseboardSerial, CHAR16* BaseboardModel, CHAR16* ProcessorSerial);
 VOID EfiGenerateRandomUUID(UINT8* UUID);
+EFI_STATUS EfiParseUUIDString(CONST CHAR16* UUIDString, UINT8* UUID);
 VOID EfiGenerateRandomSerial(CHAR16* Serial, UINTN MaxLength);
 VOID EfiGenerateRandomSerialMatchingFormat(CHAR16* Serial, UINTN MaxLength, CONST CHAR16* OriginalSerial);
 

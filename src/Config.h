@@ -24,5 +24,19 @@
 #define SPOOF_BASEBOARD_MODEL   0
 #define SPOOF_PROCESSOR_SERIAL  1
 
+/*
+ * Custom Hardware IDs
+ *
+ * Set these to specific values to use them instead of random generation.
+ * Leave as empty string L"" to keep using random generation.
+ *
+ * UUID format: L"AABBCCDD-EEFF-0011-2233-445566778899" (with or without dashes)
+ * Serial format: any alphanumeric string up to 63 characters
+ */
+#define CUSTOM_UUID              L""
+#define CUSTOM_SYSTEM_SERIAL     L""
+#define CUSTOM_BASEBOARD_SERIAL  L""
+#define CUSTOM_PROCESSOR_SERIAL  L""
+
 #endif
 

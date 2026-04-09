@@ -105,6 +105,57 @@ EfiGenerateRandomUUID(
 }
 
 /**
+ * Parse a UUID string into a 16-byte array.
+ * Accepts formats: "AABBCCDD-EEFF-0011-2233-445566778899" or "AABBCCDDEEFF001122334455667788 99"
+ */
+static UINT8
+HexCharToNibble(
+    IN CHAR16 Ch
+)
+{
+    if (Ch >= L'0' && Ch <= L'9') return (UINT8)(Ch - L'0');
+    if (Ch >= L'A' && Ch <= L'F') return (UINT8)(Ch - L'A' + 10);
+    if (Ch >= L'a' && Ch <= L'f') return (UINT8)(Ch - L'a' + 10);
+    return 0xFF;
+}
+
+EFI_STATUS
+EfiParseUUIDString(
+    IN CONST CHAR16* UUIDString,
+    OUT UINT8* UUID
+)
+{
+    UINT8 nibbles[32];
+    UINTN nibbleCount = 0;
+    UINTN i;
+
+    if (UUIDString == NULL || UUID == NULL) {
+        return EFI_INVALID_PARAMETER;
+    }
+
+    for (i = 0; UUIDString[i] != 0 && nibbleCount < 32; i++) {
+        if (UUIDString[i] == L'-' || UUIDString[i] == L' ') {
+            continue;
+        }
+        UINT8 val = HexCharToNibble(UUIDString[i]);
+        if (val == 0xFF) {
+            return EFI_INVALID_PARAMETER;
+        }
+        nibbles[nibbleCount++] = val;
+    }
+
+    if (nibbleCount != 32) {
+        return EFI_INVALID_PARAMETER;
+    }
+
+    for (i = 0; i < 16; i++) {
+        UUID[i] = (nibbles[i * 2] << 4) | nibbles[i * 2 + 1];
+    }
+
+    return EFI_SUCCESS;
+}
+
+/**
  * Check if a serial is a placeholder/default value
  * Returns: TRUE if it's a placeholder, FALSE otherwise
  */
